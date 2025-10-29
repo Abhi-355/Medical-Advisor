@@ -506,51 +506,7 @@
           
           <div class="preview-container" id="previewContainer">
             <div class="preview-title">Image Preview</div>
-            <img id="imagePreview" src="" alt="Preview" />
-          </div>
-        </div>
-      </div>
-      
-      <!-- Symptom Analysis Section -->
-      <div class="section">
-        <h2 class="section-title">💬 Symptom Analysis</h2>
-        
-        <div class="symptom-input-area">
-          <div class="input-group">
-            <label for="symptomInput"><strong>Describe Your Symptoms:</strong></label>
-            <textarea 
-              id="symptomInput" 
-              placeholder="Example: 'I have headache with cold and fever. Also experiencing body aches.'"
-            ></textarea>
-            
-         
-    
-    <div class="loading" id="loadingIndicator">
-      <div class="spinner"></div>
-      <p>Analyzing image and symptoms...</p>
-      <p><small>Processing skin patterns and symptom correlations</small></p>
-    </div>
-    
-    <div class="results-container" id="resultsContainer">
-      <h2 class="results-header">Comprehensive Analysis Results</h2>
-      <div id="resultsContent"></div>
-    </div>
-    
-    <div class="dataset-info">
-      <div class="info-title">About Our Analysis System</div>
-      <p>This tool combines multiple data sources: HAM10000 skin lesion dataset, dermatology symptom databases, 
-      and medical literature. It correlates visual patterns with described symptoms to provide more accurate 
-      potential condition matches.</p>
-    </div>
-  </div>
 
-  <footer>
-    <p>Powered by TensorFlow.js & Medical Symptom Databases | For Educational Use Only</p>
-  </footer>
-
-  <!-- TensorFlow.js Library -->
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.18.0"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.0.4"></script>
 
   <script>
     // Enhanced medical database with systemic conditions
@@ -668,16 +624,6 @@
       
       if (isFirefox) {
 
-    // Initialize speech recognition
-    function initSpeechRecognition() {
-      if ('webkitSpeechRecognition' in window) {
-        recognition = new webkitSpeechRecognition();
-      } else if ('SpeechRecognition' in window) {
-        recognition = new SpeechRecognition();
-      } else {
-        startVoiceBtn.disabled = true;
-        startVoiceBtn.textContent = '🎤 Voice Not Supported';
-        startVoiceBtn.title = 'Speech recognition not supported in this browser';
         return;
       }
       
@@ -749,11 +695,7 @@
     }
 
     // Show file name and preview when file is selected
-    fileInput.addEventListener('change', function() {
-      if (this.files && this.files[0]) {
-        const file = this.files[0];
-        fileName.textContent = file.name;
-        
+
         // Validate file type
         if (!file.type.match('image.*')) {
           alert("Please select a valid image file (JPEG, PNG, etc.)");
