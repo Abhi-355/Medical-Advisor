@@ -63,7 +63,8 @@
       border-radius: 12px;
       margin-bottom: 25px;
       text-align: center;
- 
+      font-weight: 600;
+    }
     
     .analysis-sections {
       display: grid;
@@ -142,7 +143,7 @@
       margin-top: 10px;
       color: #7f8c8d;
       font-style: italic;
-
+    }
     
     .symptom-input-area {
       margin-top: 20px;
@@ -506,7 +507,83 @@
           
           <div class="preview-container" id="previewContainer">
             <div class="preview-title">Image Preview</div>
+            <img id="imagePreview" src="" alt="Preview" />
+          </div>
+        </div>
+      </div>
+      
+      <!-- Symptom Analysis Section -->
+      <div class="section">
+        <h2 class="section-title">💬 Symptom Analysis</h2>
+        
+        <div class="symptom-input-area">
+          <div class="input-group">
+            <label for="symptomInput"><strong>Describe Your Symptoms:</strong></label>
+            <textarea 
+              id="symptomInput" 
+              placeholder="Example: 'I have headache with cold and fever. Also experiencing body aches.'"
+            ></textarea>
+            
+            <div class="test-symptoms">
+              <div class="symptom-chip" onclick="addSymptom('fever')">Fever</div>
+              <div class="symptom-chip" onclick="addSymptom('headache')">Headache</div>
+              <div class="symptom-chip" onclick="addSymptom('cold')">Cold</div>
+              <div class="symptom-chip" onclick="addSymptom('cough')">Cough</div>
+              <div class="symptom-chip" onclick="addSymptom('body aches')">Body Aches</div>
+              <div class="symptom-chip" onclick="addSymptom('fatigue')">Fatigue</div>
+              <div class="symptom-chip" onclick="addSymptom('rash')">Rash</div>
+              <div class="symptom-chip" onclick="addSymptom('itching')">Itching</div>
+            </div>
+            
+            <div class="voice-controls">
+              <button class="voice-btn start-voice" id="startVoiceBtn">
+                🎤 Start Voice Input
+              </button>
+              <button class="voice-btn clear-btn" onclick="clearSymptoms()">
+                🗑️ Clear Text
+              </button>
+            </div>
+            
+            <div class="voice-status" id="voiceStatus"></div>
+            
+            <div class="symptom-examples">
+              <strong>Quick tips:</strong> Click symptoms above or type your own. Include details like duration and severity.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div style="text-align: center;">
+      <button class="analyze-btn" id="analyzeButton">Start Complete Analysis</button>
+    </div>
+    
+    <div class="loading" id="loadingIndicator">
+      <div class="spinner"></div>
+      <p>Analyzing image and symptoms...</p>
+      <p><small>Processing skin patterns and symptom correlations</small></p>
+    </div>
+    
+    <div class="results-container" id="resultsContainer">
+      <h2 class="results-header">Comprehensive Analysis Results</h2>
+      <div id="resultsContent"></div>
+    </div>
+    
+    <div class="dataset-info">
+      <div class="info-title">About Our Analysis System</div>
+      <p>This tool combines multiple data sources: HAM10000 skin lesion dataset, dermatology symptom databases, 
+      and medical literature. It correlates visual patterns with described symptoms to provide more accurate 
+      potential condition matches.</p>
+    </div>
+  </div>
 
+  <footer>
+    <p>Powered by TensorFlow.js & Medical Symptom Databases | For Educational Use Only</p>
+  </footer>
+
+  <!-- TensorFlow.js Library -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.18.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.0.4"></script>
 
   <script>
     // Enhanced medical database with systemic conditions
@@ -541,7 +618,13 @@
       'melanoma': {
         name: 'Melanoma',
         risk: 'high',
-        d
+        description: 'A serious form of skin cancer that develops in melanocytes.',
+        visualSymptoms: 'Asymmetrical shape, irregular borders, color changes',
+        systemicSymptoms: ['fever', 'fatigue', 'weight loss'],
+        commonSymptoms: ['changing mole', 'new growth', 'bleeding', 'itching'],
+        relatedConditions: ['skin cancer', 'malignant melanoma']
+      },
+      'eczema': {
         name: 'Eczema (Atopic Dermatitis)',
         risk: 'low',
         description: 'Chronic condition that makes skin red and itchy.',
@@ -562,7 +645,14 @@
       'urticaria': {
         name: 'Urticaria (Hives)',
         risk: 'low',
-        d
+        description: 'Allergic reaction causing raised, itchy welts.',
+        visualSymptoms: 'Raised red welts, varying sizes and shapes',
+        systemicSymptoms: ['fever', 'fatigue', 'headache'],
+        commonSymptoms: ['itching', 'welts', 'swelling', 'redness'],
+        relatedConditions: ['allergy', 'hives']
+      }
+    };
+
     // DOM elements
     const fileInput = document.getElementById('imageInput');
     const fileName = document.getElementById('fileName');
@@ -570,7 +660,9 @@
     const previewContainer = document.getElementById('previewContainer');
     const symptomInput = document.getElementById('symptomInput');
     const startVoiceBtn = document.getElementById('startVoiceBtn');
-    con');
+    const voiceStatus = document.getElementById('voiceStatus');
+    const analyzeButton = document.getElementById('analyzeButton');
+    const loadingIndicator = document.getElementById('loadingIndicator');
     const resultsContainer = document.getElementById('resultsContainer');
     const resultsContent = document.getElementById('resultsContent');
     const browserWarning = document.getElementById('browserWarning');
@@ -597,7 +689,7 @@
         });
         
         isModelLoaded = true;
-        co");
+        console.log("Model loaded successfully!");
         loadingIndicator.style.display = 'none';
         
         // Initialize speech recognition
@@ -623,7 +715,24 @@
       const isFirefox = /Firefox/.test(navigator.userAgent);
       
       if (isFirefox) {
+        browserWarning.style.display = 'block';
+        browserWarning.innerHTML = '⚠️ Firefox detected: Speech recognition may not work. For full functionality, please use Google Chrome.';
+      } else if (!isChrome) {
+        browserWarning.style.display = 'block';
+        browserWarning.innerHTML = '⚠️ For best experience with speech recognition, use Google Chrome.';
+      }
+    }
 
+    // Initialize speech recognition
+    function initSpeechRecognition() {
+      if ('webkitSpeechRecognition' in window) {
+        recognition = new webkitSpeechRecognition();
+      } else if ('SpeechRecognition' in window) {
+        recognition = new SpeechRecognition();
+      } else {
+        startVoiceBtn.disabled = true;
+        startVoiceBtn.textContent = '🎤 Voice Not Supported';
+        startVoiceBtn.title = 'Speech recognition not supported in this browser';
         return;
       }
       
@@ -695,7 +804,11 @@
     }
 
     // Show file name and preview when file is selected
-
+    fileInput.addEventListener('change', function() {
+      if (this.files && this.files[0]) {
+        const file = this.files[0];
+        fileName.textContent = file.name;
+        
         // Validate file type
         if (!file.type.match('image.*')) {
           alert("Please select a valid image file (JPEG, PNG, etc.)");
@@ -1121,4 +1234,4 @@
     startVoiceBtn.addEventListener('click', toggleVoiceRecording);
   </script>
 </body>
-  </html>
+</html>
